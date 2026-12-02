@@ -111,8 +111,16 @@ PASS  sw
   </nav>
   <div class="case-content discovery-overview" id="discovery-overview">
     <h2 id="discovery-problem" tabindex="-1">The problem</h2>
-    <p>I chose this project because I wanted more time working with microcontrollers. I was interested in ESP-IDF and FreeRTOS, and I wanted a reason to use them on a breadboard where I could see what my code was doing. A motion logger gave me a simple interaction to aim for. I wanted to move the board, see its acceleration on a small screen, and touch a pad to start saving readings.</p>
-    <p>My plan called for an MPU6050 to measure acceleration and angular velocity, an OLED to display readings, and an MPR121 to detect touch. All three would share an I²C bus. A separate SPI memory chip would hold the records so that I could unplug the board and recover the latest one at startup. I planned to get those pieces working in one main loop before trying FreeRTOS tasks and a queue. I had budgeted about five hours. I underestimated how much of that time I would need just to understand the bus.</p>
+    <p>My idea was a touch-controlled motion recorder. If I picked up the breadboard and tilted it, I wanted to see its acceleration change on the screen. A tap on the touch pad would start saving motion readings, and a second tap would stop recording. After unplugging the board, I wanted to be able to power it up again and retrieve the last reading I had saved.</p>
+    <p>I chose this project to get more experience writing firmware for a microcontroller. I wanted to use ESP-IDF to bring the devices up in one main loop, then try splitting the work into FreeRTOS tasks. I gave myself about five hours. Bringing up my first I²C bus became the part of the project where I spent my time.</p>
+    <h3>How the logger was designed to work</h3>
+    <ul>
+      <li><strong>MPU6050 motion sensor.</strong> The accelerometer would measure acceleration along X, Y, and Z. The gyroscope would measure how fast the board rotated about each of those three axes.</li>
+      <li><strong>ESP32 microcontroller.</strong> It would read the MPU6050 every <strong>2 seconds</strong>, coordinate the display and touch input on the shared I²C bus, and manage writes to memory.</li>
+      <li><strong>OLED display.</strong> The screen would show X, Y, and Z acceleration, whether logging was ON or OFF, and any error status. The ESP32 would print gyroscope readings over serial to keep the screen easy to read.</li>
+      <li><strong>MPR121 touch controller.</strong> Electrode 0 would act as the button. One touch would start logging, and the next would stop it.</li>
+      <li><strong>FRAM storage.</strong> While logging was on, the ESP32 would save one record to SPI FRAM every <strong>10 seconds</strong>. Each record would contain a sequence number, time since startup, three acceleration values, and three gyroscope values.</li>
+    </ul>
     <h2 id="discovery-process" tabindex="-1">The process</h2>
     <p>This was my first time bringing up an I²C bus. I wired the prototype and researched what the two signals should do when the bus is idle. SDA carries data and SCL carries the clock. A device can pull a line low, and a pull-up resistor brings it back toward 3.3 V when the devices release it. That gave me something specific to look for before I tried to read a sensor register. I expected an idle line to read high, but GPIO21, the ESP32 pin I was using for SDA, read low.</p>
     <figure class="signal-figure">
