@@ -112,7 +112,7 @@ PASS  sw
   <div class="case-content discovery-overview" id="discovery-overview">
     <h2 id="discovery-problem" tabindex="-1">The problem</h2>
     <p>My idea was a touch-controlled motion recorder. If I picked up the breadboard and tilted it, I wanted to see its acceleration change on the screen. A tap on the touch pad would start saving motion readings, and a second tap would stop recording. After unplugging the board, I wanted to be able to power it up again and retrieve the last reading I had saved.</p>
-    <p>I chose this project to get more experience writing firmware for a microcontroller. I wanted to use ESP-IDF to bring the devices up in one main loop, then try splitting the work into FreeRTOS tasks. I gave myself about five hours. Bringing up my first I²C bus became the part of the project where I spent my time.</p>
+    <p>I chose this project to get more experience writing firmware for a microcontroller. I wanted to use ESP-IDF to bring the devices up in one main loop, then try splitting the work into FreeRTOS tasks.</p>
     <h3>How the logger was designed to work</h3>
     <ul>
       <li><strong>MPU6050 motion sensor.</strong> The accelerometer would measure acceleration along X, Y, and Z. The gyroscope would measure how fast the board rotated about each of those three axes.</li>
